@@ -1,0 +1,65 @@
+﻿@model List<UsageRow>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    double maxHours = Math.Max(1, Model.Any() ? Model.Max(u => u.Hours) : 1);
+}
+
+<div class="page-hero mb-4">
+    <div>
+        <h2><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h2>
+        <p>Welcome back, @(User.Identity?.Name) · @DateTime.Today.ToString("dddd, MMMM d")</p>
+    </div>
+    <a asp-action="Reservations" class="btn btn-light"><i class="bi bi-calendar-check me-1"></i>Today's Reservations</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-indigo">
+            <div class="stat-icon"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+            <div><div class="stat-label">Active spaces</div><div class="stat-value">@ViewBag.TotalSpaces</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-cyan">
+            <div class="stat-icon"><i class="bi bi-calendar-event-fill"></i></div>
+            <div><div class="stat-label">Bookings today</div><div class="stat-value">@ViewBag.TodayCount</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-person-check-fill"></i></div>
+            <div><div class="stat-label">Currently in use</div><div class="stat-value">@ViewBag.InUse</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-amber">
+            <div class="stat-icon"><i class="bi bi-bar-chart-fill"></i></div>
+            <div><div class="stat-label">All-time bookings</div><div class="stat-value">@ViewBag.TotalBookings</div></div>
+        </div>
+    </div>
+</div>
+
+<h5 class="section-title">Room and seat usage</h5>
+<table class="table align-middle">
+    <tr><th>Space</th><th>Bookings</th><th>Hours reserved</th><th style="width:35%">Usage</th></tr>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td><b>@u.Name</b></td>
+            <td>@u.Count</td>
+            <td>@u.Hours.ToString("0.#") h</td>
+            <td><div class="progress"><div class="progress-bar" style="width:@((int)(u.Hours * 100 / maxHours))%"></div></div></td>
+        </tr>
+    }
+    @if (!Model.Any())
+    {
+        <tr><td colspan="4" class="text-center text-muted py-4">No bookings yet.</td></tr>
+    }
+</table>
+
+<h5 class="section-title">Quick actions</h5>
+<div class="row g-3">
+    <div class="col-md-4"><a asp-action="Reservations" class="action-tile"><i class="bi bi-calendar-check"></i>Reservations</a></div>
+    <div class="col-md-4"><a asp-action="Spaces" class="action-tile"><i class="bi bi-building"></i>Manage Floor Layout</a></div>
+    <div class="col-md-4"><a asp-action="Rules" class="action-tile"><i class="bi bi-sliders"></i>Booking Rules</a></div>
+</div>

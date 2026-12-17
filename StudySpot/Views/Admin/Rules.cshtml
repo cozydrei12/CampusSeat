@@ -1,0 +1,17 @@
+﻿@model LibrarySetting
+@{
+	ViewData["Title"] = "Booking Rules";
+}
+<h2>Booking Rules</h2>
+@if (TempData["Msg"] != null)
+{
+	<div class="alert alert-success">@TempData["Msg"]</div>
+}
+<form asp-action="Rules" method="post" style="max-width:420px">
+	<div asp-validation-summary="All" class="text-danger"></div>
+	<div class="mb-3"><label>Opening time</label><input asp-for="OpenTime" type="time" class="form-control" /></div>
+	<div class="mb-3"><label>Closing time</label><input asp-for="CloseTime" type="time" class="form-control" /></div>
+	<div class="mb-3"><label>Max hours per booking</label><input asp-for="MaxHoursPerBooking" class="form-control" /></div>
+	<div class="mb-3"><label>Max active bookings per student</label><input asp-for="MaxActiveBookings" class="form-control" /></div>
+	<button class="btn btn-primary">Save Rules</button>
+</form>

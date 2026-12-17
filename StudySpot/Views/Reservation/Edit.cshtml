@@ -1,0 +1,18 @@
+﻿@model Reservation
+@{
+    ViewData["Title"] = "Reschedule";
+}
+<h2>Reschedule @(Model.Space?.Name)</h2>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" style="max-width:420px">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label>Start</label>
+        <input name="startTime" type="datetime-local" value="@Model.StartTime.ToString("yyyy-MM-ddTHH:mm")" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label>End</label>
+        <input name="endTime" type="datetime-local" value="@Model.EndTime.ToString("yyyy-MM-ddTHH:mm")" class="form-control" />
+    </div>
+    <button class="btn btn-primary">Save</button>
+    <a asp-action="MyBookings" class="btn btn-link">Back</a>
+</form>

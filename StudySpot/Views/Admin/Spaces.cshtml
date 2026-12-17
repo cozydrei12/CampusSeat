@@ -1,0 +1,26 @@
+﻿@model List<Space>
+@{
+    ViewData["Title"] = "Floor Layout";
+}
+<h2>Floor Layout</h2>
+<a asp-action="CreateSpace" class="btn btn-primary mb-3">+ Add Space</a>
+<table class="table">
+    <tr><th>Name</th><th>Type</th><th>Floor</th><th>Capacity</th><th>Active</th><th></th></tr>
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>@s.Name</td>
+            <td>@s.Type</td>
+            <td>@s.Floor</td>
+            <td>@s.Capacity</td>
+            <td>@(s.IsActive ? "Yes" : "No")</td>
+            <td>
+                <a asp-action="EditSpace" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <form asp-action="DeleteSpace" asp-route-id="@s.Id" method="post" class="d-inline"
+                      onsubmit="return confirm('Remove this space?')">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

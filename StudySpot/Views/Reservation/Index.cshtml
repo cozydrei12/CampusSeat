@@ -1,0 +1,88 @@
+﻿@model List<Space>
+@{
+    ViewData["Title"] = "Find a Spot";
+    var start = (DateTime)ViewBag.Start;
+    int hours = ViewBag.Hours;
+    var taken = (List<int>)ViewBag.Taken;
+    string? type = ViewBag.Type;
+    int? floor = ViewBag.Floor;
+    bool availableOnly = ViewBag.AvailableOnly;
+    var floors = (List<int>)ViewBag.Floors;
+    var startStr = start.ToString("yyyy-MM-ddTHH:mm");
+}
+<h2>Live Availability</h2>
+<form method="get" class="row g-2 mb-4 align-items-center">
+    <div class="col-auto"><input type="datetime-local" name="start" value="@startStr" class="form-control" /></div>
+    <div class="col-auto">
+        <select name="hours" class="form-select">
+            @for (int h = 1; h <= 4; h++)
+            {
+                <option value="@h" selected="@(h == hours)">@h hr</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="type" class="form-select">
+            <option value="">All types</option>
+            <option value="Seat" selected="@(type == "Seat")">Seat</option>
+            <option value="StudyPod" selected="@(type == "StudyPod")">Study Pod</option>
+            <option value="GroupRoom" selected="@(type == "GroupRoom")">Group Room</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="floor" class="form-select">
+            <option value="">All floors</option>
+            @foreach (var f in floors)
+            {
+                <option value="@f" selected="@(floor == f)">Floor @f</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto form-check ms-2">
+        <input type="checkbox" id="ao" name="availableOnly" value="true" class="form-check-input" checked="@availableOnly" />
+        <label for="ao" class="form-check-label">Available only</label>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Check</button></div>
+</form>
+
+<div class="row">
+    @foreach (var s in Model)
+    {
+        var isTaken = taken.Contains(s.Id);
+        <div class="col-md-4 col-lg-3 mb-3">
+            <div class="card p-3" data-id="@s.Id">
+                <b>@s.Name</b>
+                <small class="text-muted">@s.Type · Floor @s.Floor · Seats @s.Capacity</small>
+                <div><span id="badge-@s.Id" class="badge mt-2 @(isTaken ? "bg-danger" : "bg-success")">@(isTaken ? "Taken" : "Available")</span></div>
+                <a id="btn-@s.Id" class="btn btn-sm btn-outline-primary mt-2 @(isTaken ? "disabled" : "")"
+                   asp-action="Create" asp-route-spaceId="@s.Id" asp-route-start="@startStr" asp-route-hours="@hours">Reserve</a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const start = "@startStr", hours = @hours;
+
+        async function refresh() {
+            const res = await fetch(`/Reservation/Availability?start=${start}&hours=${hours}`);
+            const taken = await res.json();
+
+            document.querySelectorAll('[data-id]').forEach(el => {
+                const id = Number(el.getAttribute('data-id'));
+                const isTaken = taken.includes(id);
+                const badge = document.getElementById('badge-' + id);
+                const btn = document.getElementById('btn-' + id);
+
+                if (badge) {
+                    badge.textContent = isTaken ? 'Taken' : 'Available';
+                    badge.className = 'badge mt-2 ' + (isTaken ? 'bg-danger' : 'bg-success');
+                }
+                if (btn) btn.classList.toggle('disabled', isTaken);
+            });
+        }
+
+        setInterval(refresh, 10000);
+    </script>
+}

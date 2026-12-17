@@ -1,0 +1,38 @@
+﻿@model List<Reservation>
+@{
+    ViewData["Title"] = "Reservations"; var date = (DateTime)ViewBag.Date;
+}
+<h2>Reservations for @date.ToString("MMM d, yyyy")</h2>
+<form method="get" class="mb-3 d-flex gap-2" style="max-width:320px">
+    <input type="date" name="date" value="@date.ToString("yyyy-MM-dd")" class="form-control" />
+    <button class="btn btn-outline-primary">Go</button>
+</form>
+<table class="table">
+    <tr><th>Time</th><th>Space</th><th>Student</th><th>Status</th><th></th></tr>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.StartTime.ToString("h:mm tt") – @r.EndTime.ToString("h:mm tt")</td>
+            <td>@(r.Space?.Name)</td>
+            <td>@(r.User?.FullName)</td>
+            <td><span class="pill pill-@r.Status.ToLower()">@r.Status</span></td>
+            <td>
+                @if (r.Status == "Booked")
+                {
+                    <form asp-action="SetStatus" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button name="status" value="CheckedIn" class="btn btn-sm btn-success">Check In</button>
+                        <button name="status" value="Cancelled" class="btn btn-sm btn-outline-danger">Cancel</button>
+                    </form>
+                }
+                else if (r.Status == "CheckedIn")
+                {
+                    <form asp-action="SetStatus" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button name="status" value="Completed" class="btn btn-sm btn-secondary">Check Out</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+</table>
